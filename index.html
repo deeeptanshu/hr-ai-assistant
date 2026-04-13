@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Assistant · AI-Powered</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,800;1,9..144,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f1eb;
+  --surface: #ffffff;
+  --surface2: #edeae2;
+  --surface3: #e5e1d8;
+  --border: #ddd8ce;
+  --border-strong: #bfb8a8;
+  --ink: #18160f;
+  --ink2: #4a4438;
+  --ink3: #7a7060;
+  --ink4: #a09880;
+  --navy: #111010;
+  --blue: #1d4ed8;
+  --blue-bg: #eff4ff;
+  --blue-border: #bfcfff;
+  --red: #c0392b;
+  --red-bg: #fdf2f0;
+  --red-border: #f5b8b0;
+  --amber: #b45309;
+  --amber-bg: #fffbf0;
+  --green: #15803d;
+  --green-bg: #f0fdf4;
+  --header: 56px;
+  --left: 268px;
+  --right: 282px;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.04);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;}
+
+/* ── ONBOARDING ── */
+#onboarding{position:fixed;inset:0;z-index:200;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:20px;}
+.ob-card{background:var(--surface);border-radius:18px;padding:48px 44px;max-width:460px;width:100%;animation:fadeUp .45s ease;}
+.ob-eyebrow{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:18px;}
+.ob-card h1{font-family:'Fraunces',serif;font-size:30px;font-weight:800;line-height:1.1;margin-bottom:10px;color:var(--navy);}
+.ob-card>p{color:var(--ink3);font-size:14px;margin-bottom:30px;line-height:1.55;}
+.fl{margin-bottom:18px;}
+.fl label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin-bottom:5px;}
+.fl input,.fl select,.fl textarea{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--ink);background:var(--bg);outline:none;transition:border-color .15s,box-shadow .15s;}
+.fl input:focus,.fl select:focus,.fl textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg);}
+.api-hint{margin-top:7px;background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:7px;padding:10px 13px;font-size:12px;color:#1e40af;line-height:1.5;}
+.api-hint a{color:var(--blue);font-weight:600;}
+.ob-btn{width:100%;background:var(--navy);color:#fff;border:none;border-radius:9px;padding:13px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px;transition:opacity .15s,transform .1s;}
+.ob-btn:hover{opacity:.85;transform:translateY(-1px);}
+.ob-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+/* ── APP ── */
+#app{display:none;height:100vh;flex-direction:column;}
+#app.on{display:flex;}
+
+/* ── HEADER ── */
+.hdr{height:var(--header);background:var(--navy);display:flex;align-items:center;padding:0 20px;gap:14px;flex-shrink:0;border-bottom:1px solid #1e1e1e;}
+.hdr-logo{font-family:'Fraunces',serif;font-size:17px;font-weight:800;color:#fff;letter-spacing:-.01em;flex-shrink:0;}
+.hdr-logo span{color:#7ca3f5;}
+.hdr-sep{width:1px;height:18px;background:#2a2a2a;flex-shrink:0;}
+.hdr-greeting{font-size:13px;color:#6b7280;}
+.hdr-greeting strong{color:#94a3b8;font-weight:500;}
+.hdr-spacer{flex:1;}
+.hdr-date{font-family:'DM Mono',monospace;font-size:11.5px;color:#374151;background:#1a1a1a;padding:4px 11px;border-radius:6px;}
+.hdr-settings{width:30px;height:30px;border-radius:7px;background:none;border:1px solid #2a2a2a;color:#4b5563;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .15s;}
+.hdr-settings:hover{border-color:#4b5563;color:#9ca3af;}
+
+/* ── BODY ── */
+.body{flex:1;display:grid;grid-template-columns:var(--left) 1fr var(--right);overflow:hidden;}
+
+/* ── PANELS ── */
+.panel{display:flex;flex-direction:column;overflow:hidden;background:var(--surface);border-right:1px solid var(--border);}
+.panel:last-child{border-right:none;border-left:1px solid var(--border);}
+.ph{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:8px;}
+.ph-title{font-family:'DM Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);}
+.pb{flex:1;overflow-y:auto;padding:14px 14px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.pb::-webkit-scrollbar{width:3px;}
+.pb::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* ── TASK STATS ── */
+.t-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px;}
+.t-stat{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;text-align:center;}
+.t-stat-num{font-family:'Fraunces',serif;font-size:20px;font-weight:800;line-height:1;color:var(--navy);}
+.t-stat-num.overdue{color:var(--red);}
+.t-stat-label{font-size:10px;color:var(--ink3);margin-top:2px;font-weight:500;}
+
+/* ── TASK INPUT ── */
+.t-add{display:flex;gap:7px;margin-bottom:8px;}
+.t-add input{flex:1;padding:8px 11px;font-size:13px;border-radius:8px;border:1.5px solid var(--border);font-family:'DM Sans',sans-serif;outline:none;background:var(--bg);color:var(--ink);}
+.t-add input:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-bg);}
+.t-add-btn{width:32px;height:32px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .15s;}
+.t-add-btn:hover{opacity:.8;}
+.t-meta-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;}
+.t-meta-row select,.t-meta-row input[type="date"]{padding:6px 9px;font-size:12px;border-radius:7px;border:1.5px solid var(--border);font-family:'DM Sans',sans-serif;outline:none;background:var(--bg);color:var(--ink);cursor:pointer;}
+.t-meta-row select:focus,.t-meta-row input[type="date"]:focus{border-color:var(--blue);}
+
+/* ── TASK SECTION ── */
+.t-section{margin-bottom:14px;}
+.t-section-hdr{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px;padding:0 2px;}
+.t-count{background:var(--surface2);border-radius:100px;padding:1px 7px;font-size:10px;font-family:'DM Mono',monospace;color:var(--ink3);}
+
+/* ── TASK ITEM ── */
+.t-item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);margin-bottom:5px;background:var(--surface);cursor:default;animation:slideIn .2s ease;transition:background .1s;}
+.t-item:hover{background:var(--surface2);}
+.t-item.done{opacity:.4;}
+.t-item.done .t-text{text-decoration:line-through;}
+.t-item.overdue-task{border-color:var(--red-border);background:var(--red-bg);}
+.t-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.p-high .t-dot{background:var(--red);}
+.p-med .t-dot{background:var(--amber);}
+.p-low .t-dot{background:var(--green);}
+.t-cb{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--border-strong);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:2px;transition:all .15s;background:#fff;}
+.t-cb.chk{background:var(--navy);border-color:var(--navy);}
+.t-cb.chk::after{content:'✓';color:#fff;font-size:9px;font-weight:800;}
+.t-content{flex:1;min-width:0;}
+.t-text{font-size:13px;line-height:1.4;}
+.t-due{font-size:10.5px;color:var(--ink3);margin-top:2px;font-family:'DM Mono',monospace;}
+.t-due.od{color:var(--red);font-weight:600;}
+.t-del{width:17px;height:17px;display:none;align-items:center;justify-content:center;color:var(--ink4);cursor:pointer;font-size:14px;border-radius:3px;flex-shrink:0;transition:color .1s;}
+.t-item:hover .t-del{display:flex;}
+.t-del:hover{color:var(--red);}
+.btn-clear{font-size:11px;color:var(--ink4);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;padding:2px 6px;border-radius:5px;transition:color .1s;}
+.btn-clear:hover{color:var(--red);}
+.t-empty{font-size:12px;color:var(--ink4);padding:6px 2px;font-style:italic;}
+
+/* ── CENTER ── */
+.center{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);}
+
+/* ── QUICK ACTIONS BAR ── */
+.qa-bar{padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.qa-label{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:9px;font-family:'DM Mono',monospace;}
+.qa-chips{display:flex;flex-wrap:wrap;gap:7px;}
+.qa-chip{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:100px;border:1.5px solid var(--border);background:var(--surface2);cursor:pointer;font-size:12.5px;font-weight:500;color:var(--ink2);transition:all .15s;white-space:nowrap;}
+.qa-chip:hover{border-color:var(--navy);background:var(--surface);color:var(--navy);transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.qa-chip.active{border-color:var(--blue);background:var(--blue-bg);color:var(--blue);}
+.qa-icon{font-size:14px;}
+
+/* ── CHAT ── */
+.chat-body{flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.chat-body::-webkit-scrollbar{width:3px;}
+.chat-body::-webkit-scrollbar-thumb{background:var(--border);}
+
+/* Welcome state */
+.chat-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--ink3);}
+.cw-icon{font-size:36px;margin-bottom:14px;opacity:.5;}
+.cw-title{font-family:'Fraunces',serif;font-size:20px;font-weight:600;color:var(--ink);margin-bottom:7px;}
+.cw-sub{font-size:13px;max-width:360px;line-height:1.6;}
+
+/* Messages */
+.msg{display:flex;flex-direction:column;gap:3px;animation:fadeIn .3s ease;}
+.msg-user{align-items:flex-end;}
+.msg-ai{align-items:flex-start;}
+.msg-bubble{max-width:86%;padding:11px 15px;border-radius:12px;font-size:13.5px;line-height:1.65;}
+.msg-user .msg-bubble{background:var(--navy);color:#e2e8f0;border-radius:12px 12px 3px 12px;}
+.msg-ai .msg-bubble{background:var(--surface);border:1px solid var(--border);color:var(--ink);border-radius:3px 12px 12px 12px;box-shadow:var(--shadow);}
+.msg-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink4);padding:0 4px;}
+.msg-actions{display:flex;gap:5px;}
+.msg-action-btn{font-size:11px;color:var(--ink4);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:3px 9px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.msg-action-btn:hover{color:var(--ink);border-color:var(--border-strong);}
+.msg-action-btn.saved{color:var(--green);border-color:#86efac;background:var(--green-bg);}
+
+/* Typing indicator */
+.typing{display:flex;align-items:center;gap:5px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:3px 12px 12px 12px;width:fit-content;box-shadow:var(--shadow);}
+.typing span{font-size:12px;color:var(--ink3);}
+.dot-pulse{display:flex;gap:4px;align-items:center;}
+.dp{width:5px;height:5px;border-radius:50%;background:var(--blue);animation:bounce .9s ease-in-out infinite;}
+.dp:nth-child(2){animation-delay:.15s;}
+.dp:nth-child(3){animation-delay:.3s;}
+
+/* Markdown in messages */
+.md h2{font-family:'Fraunces',serif;font-size:16px;font-weight:700;margin:14px 0 6px;color:var(--ink);}
+.md h3{font-size:14px;font-weight:700;margin:12px 0 5px;color:var(--ink);}
+.md h4{font-size:13px;font-weight:700;margin:10px 0 4px;color:var(--ink2);}
+.md strong{font-weight:700;color:var(--ink);}
+.md em{font-style:italic;}
+.md ul{padding-left:18px;margin:6px 0;}
+.md ol{padding-left:20px;margin:6px 0;}
+.md li{margin-bottom:4px;line-height:1.55;}
+.md hr{border:none;border-top:1px solid var(--border);margin:12px 0;}
+.md p{margin-bottom:7px;}
+.md p:last-child{margin-bottom:0;}
+.md code{font-family:'DM Mono',monospace;font-size:12px;background:var(--surface2);padding:1px 5px;border-radius:4px;color:var(--ink2);}
+.md blockquote{border-left:3px solid var(--blue);padding:8px 12px;background:var(--blue-bg);border-radius:0 7px 7px 0;margin:8px 0;font-size:13px;color:#1e40af;}
+.priority-high{color:var(--red);font-weight:600;}
+.priority-med{color:var(--amber);font-weight:600;}
+.priority-low{color:var(--green);font-weight:600;}
+
+/* ── CHAT INPUT ── */
+.chat-input-area{padding:12px 16px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.chat-input-wrap{display:flex;gap:9px;align-items:flex-end;border:1.5px solid var(--border);border-radius:12px;background:var(--bg);padding:9px 12px;transition:border-color .15s,box-shadow .15s;}
+.chat-input-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg);}
+.chat-textarea{flex:1;border:none;outline:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--ink);resize:none;min-height:22px;max-height:140px;line-height:1.55;}
+.chat-textarea::placeholder{color:var(--ink4);}
+.chat-send{width:34px;height:34px;background:var(--navy);border:none;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .15s,transform .1s;color:#fff;font-size:15px;}
+.chat-send:hover{opacity:.8;transform:translateY(-1px);}
+.chat-send:disabled{opacity:.3;cursor:not-allowed;transform:none;}
+.chat-hint{font-size:11px;color:var(--ink4);margin-top:6px;text-align:center;}
+
+/* ── RIGHT PANEL TABS ── */
+.r-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface);}
+.r-tab{flex:1;padding:11px 6px;font-size:11.5px;font-weight:600;text-align:center;cursor:pointer;color:var(--ink3);border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+.r-tab.active{color:var(--navy);border-bottom-color:var(--navy);}
+.r-tab:hover:not(.active){color:var(--ink2);}
+.r-tab-panel{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.r-tab-panel.active{display:flex;}
+
+/* Scratch pad */
+.scratch-hint{font-size:12px;color:var(--ink3);line-height:1.5;padding:0 0 10px;border-bottom:1px solid var(--border);margin-bottom:10px;}
+.scratch-ta{flex:1;width:100%;border:none;outline:none;resize:none;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);background:transparent;line-height:1.7;}
+.scratch-ta::placeholder{color:var(--ink4);}
+.scratch-body{flex:1;display:flex;flex-direction:column;padding:14px 16px;overflow:hidden;}
+.scratch-saved{font-size:10.5px;color:var(--ink4);font-family:'DM Mono',monospace;text-align:right;margin-top:6px;flex-shrink:0;}
+
+/* Drafts */
+.drafts-empty{font-size:13px;color:var(--ink4);text-align:center;padding:32px 16px;line-height:1.6;font-style:italic;}
+.draft-item{border:1px solid var(--border);border-radius:9px;padding:12px 14px;margin-bottom:9px;background:var(--surface2);animation:fadeIn .25s ease;}
+.draft-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px;line-height:1.35;}
+.draft-preview{font-size:12px;color:var(--ink3);line-height:1.5;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.draft-footer{display:flex;align-items:center;justify-content:space-between;}
+.draft-time{font-size:10.5px;color:var(--ink4);font-family:'DM Mono',monospace;}
+.draft-copy{font-size:11px;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:3px 10px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--ink3);transition:all .15s;}
+.draft-copy:hover{color:var(--ink);border-color:var(--border-strong);}
+.draft-del{font-size:11px;background:none;border:none;color:var(--ink4);cursor:pointer;padding:3px 6px;border-radius:5px;transition:color .15s;}
+.draft-del:hover{color:var(--red);}
+
+/* Log */
+.log-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);animation:fadeIn .2s ease;}
+.log-time{font-family:'DM Mono',monospace;font-size:10.5px;color:var(--ink4);flex-shrink:0;margin-top:1px;}
+.log-text{font-size:12.5px;color:var(--ink2);line-height:1.45;}
+.log-empty{font-size:13px;color:var(--ink4);text-align:center;padding:32px 16px;font-style:italic;}
+
+/* ── MODALS ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(10,10,10,.55);z-index:100;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);}
+.overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:16px;width:100%;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:fadeUp .25s ease;overflow:hidden;}
+.modal-hdr{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-hdr h3{font-family:'Fraunces',serif;font-size:19px;font-weight:700;}
+.modal-x{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:none;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;color:var(--ink3);transition:all .15s;}
+.modal-x:hover{background:var(--surface2);color:var(--ink);}
+.modal-body{padding:22px;}
+.modal-body .fl{margin-bottom:16px;}
+.modal-body textarea{height:180px;resize:vertical;font-size:13.5px;line-height:1.65;}
+.modal-footer{padding:15px 22px;border-top:1px solid var(--border);display:flex;gap:9px;justify-content:flex-end;}
+.btn-ghost{background:none;border:1.5px solid var(--border);border-radius:8px;padding:8px 17px;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--ink3);transition:all .15s;}
+.btn-ghost:hover{border-color:var(--ink);color:var(--ink);}
+.btn-submit{background:var(--navy);color:#fff;border:none;border-radius:8px;padding:8px 20px;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:600;cursor:pointer;transition:opacity .15s;}
+.btn-submit:hover{opacity:.85;}
+.btn-submit:disabled{opacity:.4;cursor:wait;}
+
+/* Settings modal */
+.settings-field{margin-bottom:14px;}
+.settings-field label{display:block;font-size:11.5px;font-weight:600;color:var(--ink3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(50px);background:var(--navy);color:#e2e8f0;padding:9px 20px;border-radius:100px;font-size:13px;font-weight:500;z-index:300;transition:transform .3s ease;pointer-events:none;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:translateX(0);}}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4;}40%{transform:translateY(-5px);opacity:1;}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .body{grid-template-columns:1fr;}
+  .panel:first-child,.panel:last-child{display:none;}
+  body{overflow:auto;}
+  #app.on{height:auto;min-height:100vh;}
+  .center{height:calc(100vh - var(--header));}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ ONBOARDING ══ -->
+<div id="onboarding">
+  <div class="ob-card">
+    <div class="ob-eyebrow">Your Personal HR AI Assistant</div>
+    <h1>Built for how HR actually works.</h1>
+    <p>Chat, plan your day, process meetings, draft documents — all from one place. No coding. No setup. Just open and start.</p>
+    <div class="fl">
+      <label>Your first name</label>
+      <input type="text" id="ob-name" placeholder="e.g. Sarah" maxlength="30">
+    </div>
+    <div class="fl">
+      <label>Your role</label>
+      <input type="text" id="ob-role" placeholder="e.g. HR Director, CHRO, People Ops Lead" maxlength="60">
+    </div>
+    <div class="fl">
+      <label>Company / context (optional)</label>
+      <input type="text" id="ob-company" placeholder="e.g. Series B tech startup, 200 employees" maxlength="100">
+    </div>
+    <div class="fl">
+      <label>Claude API Key</label>
+      <input type="text" id="ob-key" placeholder="sk-ant-api03-…" autocomplete="off">
+      <div class="api-hint">Get yours free in 2 min → <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys → Create Key. Costs ~$2–5/month for daily HR use.</div>
+    </div>
+    <button class="ob-btn" id="ob-btn" onclick="boot()">Open My HR Dashboard →</button>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+
+  <!-- Header -->
+  <header class="hdr">
+    <div class="hdr-logo">HR<span>·</span>AI</div>
+    <div class="hdr-sep"></div>
+    <div class="hdr-greeting">Good <span id="tod">morning</span>, <strong id="hdr-name"></strong></div>
+    <div class="hdr-spacer"></div>
+    <div class="hdr-date" id="hdr-date"></div>
+    <button class="hdr-settings" onclick="openSettings()" title="Settings">⚙</button>
+  </header>
+
+  <!-- Body -->
+  <div class="body">
+
+    <!-- ── LEFT: Task Board ── -->
+    <div class="panel">
+      <div class="ph">
+        <span class="ph-title">Task Board</span>
+        <button class="btn-clear" onclick="clearDone()">Clear done</button>
+      </div>
+      <div class="pb">
+        <div class="t-stats">
+          <div class="t-stat"><div class="t-stat-num" id="s-open">0</div><div class="t-stat-label">Open</div></div>
+          <div class="t-stat"><div class="t-stat-num t-stat-num overdue" id="s-over">0</div><div class="t-stat-label">Overdue</div></div>
+          <div class="t-stat"><div class="t-stat-num" id="s-done">0</div><div class="t-stat-label">Done</div></div>
+        </div>
+        <div class="t-add">
+          <input type="text" id="t-input" placeholder="Add a task…" onkeydown="if(event.key==='Enter')addTask()">
+          <button class="t-add-btn" onclick="addTask()">+</button>
+        </div>
+        <div class="t-meta-row">
+          <select id="t-pri">
+            <option value="high">🔴 High</option>
+            <option value="med" selected>🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+          <input type="date" id="t-due" title="Due date (optional)">
+        </div>
+        <div class="t-section">
+          <div class="t-section-hdr" style="color:var(--red);">🔴 High <span class="t-count" id="c-high">0</span></div>
+          <div id="tl-high"></div>
+        </div>
+        <div class="t-section">
+          <div class="t-section-hdr" style="color:var(--amber);">🟡 Medium <span class="t-count" id="c-med">0</span></div>
+          <div id="tl-med"></div>
+        </div>
+        <div class="t-section">
+          <div class="t-section-hdr" style="color:var(--green);">🟢 Low <span class="t-count" id="c-low">0</span></div>
+          <div id="tl-low"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CENTER: Chat ── -->
+    <div class="center">
+      <div class="qa-bar">
+        <div class="qa-label">Quick actions</div>
+        <div class="qa-chips">
+          <button class="qa-chip" onclick="qa('start')"><span class="qa-icon">☀️</span> Plan my day</button>
+          <button class="qa-chip" onclick="openMtgModal()"><span class="qa-icon">📋</span> Process meeting</button>
+          <button class="qa-chip" onclick="qa('draft')"><span class="qa-icon">✍️</span> Draft a document</button>
+          <button class="qa-chip" onclick="qa('email')"><span class="qa-icon">✉️</span> Write an email</button>
+          <button class="qa-chip" onclick="qa('coach')"><span class="qa-icon">💬</span> Prep tough convo</button>
+          <button class="qa-chip" onclick="qa('decide')"><span class="qa-icon">🧠</span> Think through a decision</button>
+          <button class="qa-chip" onclick="qa('policy')"><span class="qa-icon">📖</span> Policy / compliance Q</button>
+          <button class="qa-chip" onclick="qa('wrapup')"><span class="qa-icon">🌙</span> Wrap up day</button>
+        </div>
+      </div>
+      <div class="chat-body" id="chat-body">
+        <div class="chat-welcome" id="chat-welcome">
+          <div class="cw-icon">✦</div>
+          <div class="cw-title">Your HR assistant is ready.</div>
+          <div class="cw-sub">Ask anything — draft a document, plan your day, prep for a hard conversation, or just think out loud. It knows you're in HR.</div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <div class="chat-input-wrap">
+          <textarea class="chat-textarea" id="chat-in" placeholder="Ask anything, or pick a quick action above…" rows="1" onkeydown="onKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="chat-send" id="send-btn" onclick="sendMsg()" title="Send (Enter)">↑</button>
+        </div>
+        <div class="chat-hint">Enter to send · Shift+Enter for new line · Responses are AI-generated — review before acting</div>
+      </div>
+    </div>
+
+    <!-- ── RIGHT: Tabs ── -->
+    <div class="panel right-panel">
+      <div class="r-tabs">
+        <div class="r-tab active" onclick="switchTab('scratch')">📝 Scratch</div>
+        <div class="r-tab" onclick="switchTab('drafts')">📁 Drafts</div>
+        <div class="r-tab" onclick="switchTab('log')">📅 Log</div>
+      </div>
+
+      <!-- Scratch Pad -->
+      <div class="r-tab-panel active" id="tab-scratch">
+        <div class="scratch-body">
+          <div class="scratch-hint">Quick captures, reminders, things to not forget. Your assistant reads this when planning your day.</div>
+          <textarea class="scratch-ta" id="scratch" placeholder="Jot anything here…"></textarea>
+          <div class="scratch-saved" id="scratch-saved"></div>
+        </div>
+      </div>
+
+      <!-- Drafts -->
+      <div class="r-tab-panel" id="tab-drafts">
+        <div class="pb">
+          <div id="drafts-list"><div class="drafts-empty">Saved drafts will appear here.<br>Ask the assistant to write something, then hit "Save draft."</div></div>
+        </div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="r-tab-panel" id="tab-log">
+        <div class="pb">
+          <div id="log-list"><div class="log-empty">Your activity log will appear here as you use the assistant today.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Meeting Modal -->
+<div class="overlay" id="mtg-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3>Process Meeting Notes</h3><button class="modal-x" onclick="closeMtg()">✕</button></div>
+    <div class="modal-body">
+      <div class="fl"><label>Meeting name</label><input type="text" id="mtg-name" placeholder="e.g. Weekly leadership sync"></div>
+      <div class="fl"><label>Attendees (optional)</label><input type="text" id="mtg-att" placeholder="e.g. Sarah, Rohan (CFO), Dev (VP Eng)"></div>
+      <div class="fl"><label>Notes or transcript</label><textarea id="mtg-notes" placeholder="Paste raw notes, bullet points, or a full transcript. Claude will extract decisions, action items, and owners."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeMtg()">Cancel</button>
+      <button class="btn-submit" id="mtg-submit" onclick="runSync()">Extract & Sync →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="overlay" id="settings-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3>Settings</h3><button class="modal-x" onclick="closeSettings()">✕</button></div>
+    <div class="modal-body">
+      <div class="settings-field"><label>Your name</label><input type="text" id="set-name" class="fl input"></div>
+      <div class="settings-field"><label>Your role</label><input type="text" id="set-role" class="fl input"></div>
+      <div class="settings-field"><label>Company / context</label><input type="text" id="set-co" class="fl input"></div>
+      <div class="settings-field"><label>Claude API Key</label><input type="text" id="set-key" class="fl input" autocomplete="off"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeSettings()">Cancel</button>
+      <button class="btn-submit" onclick="saveSettings()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let S = {
+  name: '', role: '', company: '', apiKey: '',
+  tasks: [], nextId: 1,
+  conversation: [],   // {role, content}
+  drafts: [],         // {id, title, content, ts}
+  log: [],            // {ts, text}
+  nextDraftId: 1,
+  scratch: ''
+};
+
+// ═══════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════
+function boot() {
+  const name = document.getElementById('ob-name').value.trim();
+  const key  = document.getElementById('ob-key').value.trim();
+  if (!name) { toast('Enter your name to continue.'); return; }
+  if (!key || !key.startsWith('sk-ant')) { toast('Paste a valid Claude API key (starts with sk-ant).'); return; }
+  S.name    = name;
+  S.role    = document.getElementById('ob-role').value.trim() || 'HR Professional';
+  S.company = document.getElementById('ob-company').value.trim();
+  S.apiKey  = key;
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').classList.add('on');
+  document.getElementById('hdr-name').textContent = name;
+  updateClock(); setInterval(updateClock, 30000);
+  renderTasks();
+  log('Opened HR Assistant dashboard');
+}
+
+function updateClock() {
+  const h = new Date().getHours();
+  document.getElementById('tod').textContent = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+  document.getElementById('hdr-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+}
+
+// ═══════════════════════════════════════════════
+// TASK BOARD
+// ═══════════════════════════════════════════════
+function addTask(text, priority, due) {
+  const inp  = document.getElementById('t-input');
+  const pri  = document.getElementById('t-pri');
+  const dueI = document.getElementById('t-due');
+  const t    = text  || inp.value.trim();
+  const p    = priority || pri.value;
+  const d    = due   || dueI.value || '';
+  if (!t) return;
+  S.tasks.push({ id: S.nextId++, text: t, priority: p, due: d, done: false, addedAt: new Date().toISOString() });
+  inp.value = ''; dueI.value = '';
+  renderTasks();
+  log(`Added task: "${t}" [${p}]`);
+}
+
+function toggleTask(id) {
+  const t = S.tasks.find(x => x.id === id);
+  if (t) { t.done = !t.done; renderTasks(); }
+}
+
+function deleteTask(id) {
+  S.tasks = S.tasks.filter(x => x.id !== id);
+  renderTasks();
+}
+
+function clearDone() {
+  const n = S.tasks.filter(t => t.done).length;
+  S.tasks = S.tasks.filter(t => !t.done);
+  renderTasks();
+  if (n) toast(`${n} completed task${n > 1 ? 's' : ''} cleared.`);
+}
+
+function isOverdue(due) {
+  if (!due) return false;
+  return new Date(due) < new Date(new Date().toDateString());
+}
+
+function renderTasks() {
+  const today = new Date().toDateString();
+  ['high','med','low'].forEach(p => {
+    const el = document.getElementById('tl-' + p);
+    const items = S.tasks.filter(t => t.priority === p);
+    if (!items.length) { el.innerHTML = `<div class="t-empty">None yet</div>`; }
+    else {
+      el.innerHTML = '';
+      items.forEach(t => {
+        const od = !t.done && isOverdue(t.due);
+        const div = document.createElement('div');
+        div.className = `t-item p-${p}${t.done?' done':''}${od?' overdue-task':''}`;
+        const dueStr = t.due ? formatDate(t.due) : '';
+        div.innerHTML = `
+          <div class="t-dot"></div>
+          <div class="t-cb${t.done?' chk':''}" onclick="toggleTask(${t.id})"></div>
+          <div class="t-content">
+            <div class="t-text">${esc(t.text)}</div>
+            ${dueStr ? `<div class="t-due${od?' od':''}">${od?'⚠ Overdue · ':''}${dueStr}</div>` : ''}
+          </div>
+          <div class="t-del" onclick="deleteTask(${t.id})">×</div>`;
+        el.appendChild(div);
+      });
+    }
+    document.getElementById('c-'+p).textContent = items.filter(x=>!x.done).length;
+  });
+  const open = S.tasks.filter(t=>!t.done).length;
+  const over = S.tasks.filter(t=>!t.done && isOverdue(t.due)).length;
+  const done = S.tasks.filter(t=>t.done).length;
+  document.getElementById('s-open').textContent = open;
+  document.getElementById('s-over').textContent = over;
+  document.getElementById('s-done').textContent = done;
+}
+
+function formatDate(d) {
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+function taskSummary() {
+  if (!S.tasks.length) return 'No tasks added yet.';
+  return S.tasks.map(t => {
+    const od = !t.done && isOverdue(t.due) ? ' [OVERDUE]' : '';
+    const due = t.due ? ` (due ${formatDate(t.due)})` : '';
+    return `[${t.done?'DONE':t.priority.toUpperCase()}]${od} ${t.text}${due}`;
+  }).join('\n');
+}
+
+// ═══════════════════════════════════════════════
+// CHAT
+// ═══════════════════════════════════════════════
+function onKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+}
+
+async function sendMsg(prefill) {
+  const inp = document.getElementById('chat-in');
+  const text = prefill || inp.value.trim();
+  if (!text) return;
+  inp.value = ''; autoResize(inp);
+
+  hideWelcome();
+  appendUserMsg(text);
+  S.conversation.push({ role: 'user', content: text });
+
+  showTyping();
+  document.getElementById('send-btn').disabled = true;
+
+  try {
+    const reply = await claude(buildSystem(), getHistory());
+    hideTyping();
+    appendAIMsg(reply);
+    S.conversation.push({ role: 'assistant', content: reply });
+    // keep last 16 turns
+    if (S.conversation.length > 32) S.conversation = S.conversation.slice(-32);
+  } catch(e) {
+    hideTyping();
+    appendAIMsg(`**Error:** ${e.message}\n\nDouble-check your API key in Settings ⚙.`);
+  }
+
+  document.getElementById('send-btn').disabled = false;
+  inp.focus();
+}
+
+function buildSystem() {
+  const today = new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const ctx = S.company ? `Company context: ${S.company}` : '';
+  return `You are an expert HR operations assistant supporting ${S.name}, a ${S.role}. ${ctx}
+
+Today is ${today}.
+
+Current task board:
+${taskSummary()}
+
+Scratch pad notes:
+${document.getElementById('scratch').value.trim() || '(empty)'}
+
+Your expertise spans:
+- Talent acquisition, recruiting operations, and offer management
+- Employee relations, performance management, PIPs, and terminations
+- Compensation, benefits, and total rewards
+- HR compliance: FMLA, ADA, FLSA, EEO, Title VII, state-specific considerations
+- Organizational design and headcount planning
+- Learning & development, onboarding, offboarding
+- HR technology, process design, and change management
+- Difficult conversations, coaching, and leadership advisory
+
+Your communication principles:
+- Direct and practical — no filler, no generic advice, no unnecessary caveats
+- Specific — give actual templates, scripts, and language they can use immediately
+- Risk-aware — flag legal or compliance considerations when genuinely relevant, but don't over-lawyer it
+- Peer-level — you're a senior HR advisor talking to another HR professional, not a chatbot responding to a user
+- When asked to draft something, produce the full draft with [PLACEHOLDERS] for variables — never a skeleton or outline
+
+When you produce a document or email draft, start the response with a line formatted as:
+DRAFT: [document title]
+Then provide the complete draft.
+
+Always be concise. If the person asks for a plan or list, use structure. If they ask a question, answer it directly.`;
+}
+
+function getHistory() {
+  const hist = S.conversation.slice(-16);
+  // Remove last user message (already included)
+  return hist.slice(0, -1);
+}
+
+async function claude(system, history) {
+  const messages = [...history, { role: 'user', content: S.conversation[S.conversation.length-1].content }];
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': S.apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1500, system, messages })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(()=>({}));
+    throw new Error(err.error?.message || 'API error ' + res.status);
+  }
+  const data = await res.json();
+  return data.content?.[0]?.text || '';
+}
+
+// ═══════════════════════════════════════════════
+// QUICK ACTIONS
+// ═══════════════════════════════════════════════
+const QA_PROMPTS = {
+  start: `Good morning. Here's my task board:\n${()=>taskSummary()}\n\nAnd my scratch pad:\n${()=>document.getElementById('scratch').value.trim()||'(empty)'}\n\nGive me a crisp prioritized plan for today. Use 🔴 Must do today, 🟡 Should do today, 🟢 Nice to do. Under each, list specific tasks with a one-line note on priority. Flag anything overdue. End with one piece of tactical advice for the day.`,
+  draft: `I need to draft an HR document. Ask me one question first: what type of document do I need? (Examples: offer letter, PIP, termination letter, policy, job description, reference letter, severance agreement, 30-60-90 plan, onboarding email.)`,
+  email: `I need to write an HR email. Ask me: who is it to, what's the situation, and what outcome am I looking for?`,
+  coach: `I need to prepare for a difficult conversation. Ask me: who is it with, what's the situation, and what outcome do I want from the conversation?`,
+  decide: `I have an HR decision to think through. Ask me what it is, and I'll help you structure the considerations, tradeoffs, and recommendation.`,
+  policy: `I have a compliance or policy question. Ask me what it is. I'll give you a clear, practical answer and flag if you need legal counsel involved.`,
+  wrapup: `Let's wrap up my day. Here's my task board:\n${()=>taskSummary()}\n\nGive me: (1) a 2-sentence reflection on today's progress based on what's done vs. open, (2) the 3 most important items to carry to tomorrow, (3) one thing I should consider letting go of or deprioritizing, (4) a one-line close for the day.`
+};
+
+function qa(type) {
+  let prompt = QA_PROMPTS[type];
+  if (typeof prompt === 'string') {
+    // resolve any lazy functions
+    prompt = prompt.replace(/\$\{.*?\(\)\}/g, fn => eval(fn.slice(2,-1))());
+  }
+  // Special handling
+  if (type === 'start') {
+    const t = `Give me a crisp prioritized plan for today. Use 🔴 Must do today, 🟡 Should do today, 🟢 Nice to do. Under each, list specific tasks with a one-line note on why. Flag anything overdue. End with one tactical piece of advice for the day.`;
+    sendMsg(t);
+    log('Ran "Plan my day"');
+    return;
+  }
+  if (type === 'wrapup') {
+    const t = `Let's wrap up my day. Review my open and done tasks and give me: (1) a 2-sentence reflection on today's progress, (2) the 3 most important items to carry to tomorrow with priority, (3) one thing I should consider deprioritizing or dropping, (4) a one-line close for the day.`;
+    sendMsg(t);
+    log('Ran "Wrap up day"');
+    return;
+  }
+  sendMsg(prompt);
+  log(`Used quick action: ${type}`);
+}
+
+// ═══════════════════════════════════════════════
+// MEETING SYNC
+// ═══════════════════════════════════════════════
+function openMtgModal() { document.getElementById('mtg-modal').classList.add('open'); }
+function closeMtg() { document.getElementById('mtg-modal').classList.remove('open'); }
+
+async function runSync() {
+  const notes = document.getElementById('mtg-notes').value.trim();
+  const name  = document.getElementById('mtg-name').value.trim() || 'Meeting';
+  const att   = document.getElementById('mtg-att').value.trim();
+  if (!notes) { toast('Paste your meeting notes first.'); return; }
+
+  document.getElementById('mtg-submit').disabled = true;
+  closeMtg();
+
+  const prompt = `I just finished a meeting called "${name}"${att ? ` with ${att}` : ''}.
+
+Here are my notes:
+${notes}
+
+Please provide:
+1. **Meeting Summary** — 3-4 sentences covering what was discussed and key decisions made.
+2. **Action Items** — a numbered list. For each: what needs to happen, who owns it, when it's due (if mentioned), and priority (high/med/low).
+3. **My Action Items** — specifically the ones I (${S.name}) own or that are unassigned.
+4. **Open Questions** — anything that was left unresolved or needs a follow-up.
+
+Keep it factual. Don't infer intent beyond what was said.`;
+
+  hideWelcome();
+  appendUserMsg(`[Meeting notes pasted: "${name}"]`);
+  S.conversation.push({ role: 'user', content: prompt });
+  showTyping();
+
+  try {
+    const reply = await claude(buildSystem(), getHistory());
+    hideTyping();
+    appendAIMsg(reply, name);
+    S.conversation.push({ role: 'assistant', content: reply });
+
+    // Auto-extract action items from plain text
+    const lines = reply.split('\n');
+    let inMyActions = false;
+    lines.forEach(line => {
+      const l = line.trim();
+      if (l.match(/my action item/i)) { inMyActions = true; return; }
+      if (l.match(/^#+\s|^open question/i)) { inMyActions = false; return; }
+      if (inMyActions && l.match(/^\d+\.|^-|^•/)) {
+        const task = l.replace(/^\d+\.|^[-•]/,'').replace(/\[.*?\]/g,'').trim();
+        if (task.length > 5) addTask(task, 'med');
+      }
+    });
+    log(`Processed meeting: "${name}"`);
+    toast('Meeting processed. Check task board for your action items.');
+  } catch(e) {
+    hideTyping();
+    appendAIMsg(`**Error:** ${e.message}`);
+  }
+  document.getElementById('mtg-submit').disabled = false;
+}
+
+// ═══════════════════════════════════════════════
+// CHAT RENDERING
+// ═══════════════════════════════════════════════
+function hideWelcome() {
+  const w = document.getElementById('chat-welcome');
+  if (w) w.style.display = 'none';
+}
+
+function appendUserMsg(text) {
+  const cb = document.getElementById('chat-body');
+  const div = document.createElement('div');
+  div.className = 'msg msg-user';
+  div.innerHTML = `<div class="msg-bubble">${esc(text)}</div><div class="msg-meta">${timeNow()}</div>`;
+  cb.appendChild(div);
+  cb.scrollTop = cb.scrollHeight;
+}
+
+let typingEl = null;
+function showTyping() {
+  const cb = document.getElementById('chat-body');
+  typingEl = document.createElement('div');
+  typingEl.className = 'msg msg-ai';
+  typingEl.innerHTML = `<div class="typing"><div class="dot-pulse"><div class="dp"></div><div class="dp"></div><div class="dp"></div></div><span>Thinking…</span></div>`;
+  cb.appendChild(typingEl);
+  cb.scrollTop = cb.scrollHeight;
+}
+
+function hideTyping() { if (typingEl) { typingEl.remove(); typingEl = null; } }
+
+function appendAIMsg(text, meetingName) {
+  const cb = document.getElementById('chat-body');
+  const div = document.createElement('div');
+  div.className = 'msg msg-ai';
+  const msgId = 'msg-' + Date.now();
+
+  // Check if it's a document draft
+  const isDraft = text.startsWith('DRAFT:');
+  let draftTitle = '';
+  let displayText = text;
+  if (isDraft) {
+    const firstLine = text.split('\n')[0];
+    draftTitle = firstLine.replace('DRAFT:','').trim();
+    displayText = text.replace(firstLine,'').trim();
+  }
+
+  div.innerHTML = `
+    <div class="msg-bubble md" id="${msgId}">${renderMd(displayText)}</div>
+    <div class="msg-meta">
+      <span>${timeNow()}</span>
+      <div class="msg-actions">
+        <button class="msg-action-btn" onclick="copyMsg('${msgId}', this)">Copy</button>
+        <button class="msg-action-btn" onclick="saveDraft('${msgId}', '${esc(draftTitle||meetingName||'Saved response')}', this)">Save draft</button>
+      </div>
+    </div>`;
+  cb.appendChild(div);
+  cb.scrollTop = cb.scrollHeight;
+
+  // Auto-save drafts
+  if (isDraft) {
+    saveDraftContent(draftTitle, displayText);
+    toast(`Draft saved: "${draftTitle}"`);
+    switchTab('drafts');
+  }
+}
+
+function copyMsg(id, btn) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.innerText).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+function saveDraft(id, title, btn) {
+  const el = document.getElementById(id);
+  saveDraftContent(title, el.innerText);
+  btn.textContent = 'Saved ✓';
+  btn.classList.add('saved');
+  setTimeout(() => { btn.textContent = 'Save draft'; btn.classList.remove('saved'); }, 2500);
+  switchTab('drafts');
+  toast('Saved to Drafts panel.');
+}
+
+function saveDraftContent(title, content) {
+  S.drafts.unshift({ id: S.nextDraftId++, title: title || 'Saved response', content, ts: new Date().toISOString() });
+  renderDrafts();
+  log(`Saved draft: "${title||'response'}"`);
+}
+
+// ═══════════════════════════════════════════════
+// MARKDOWN RENDERER
+// ═══════════════════════════════════════════════
+function renderMd(text) {
+  let html = esc(text);
+  // Headers
+  html = html.replace(/^#### (.+)$/gm, '<h4>$1</h4>');
+  html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+  html = html.replace(/^# (.+)$/gm, '<h2>$1</h2>');
+  // Bold/italic
+  html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  // Code
+  html = html.replace(/`(.+?)`/g, '<code>$1</code>');
+  // Blockquote
+  html = html.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>');
+  // HR
+  html = html.replace(/^---$/gm, '<hr>');
+  // Priority emojis
+  html = html.replace(/(🔴[^\n<]*)/g, '<span class="priority-high">$1</span>');
+  html = html.replace(/(🟡[^\n<]*)/g, '<span class="priority-med">$1</span>');
+  html = html.replace(/(🟢[^\n<]*)/g, '<span class="priority-low">$1</span>');
+  // Lists: gather consecutive list lines
+  html = html.replace(/((?:^[-•*] .+\n?)+)/gm, m => {
+    const items = m.trim().split('\n').map(l => `<li>${l.replace(/^[-•*] /,'')}</li>`).join('');
+    return `<ul>${items}</ul>`;
+  });
+  html = html.replace(/((?:^\d+\. .+\n?)+)/gm, m => {
+    const items = m.trim().split('\n').map(l => `<li>${l.replace(/^\d+\. /,'')}</li>`).join('');
+    return `<ol>${items}</ol>`;
+  });
+  // Paragraphs
+  const blocks = html.split(/\n\n+/);
+  html = blocks.map(b => {
+    b = b.trim();
+    if (!b) return '';
+    if (b.match(/^<(h[2-4]|ul|ol|hr|blockquote)/)) return b;
+    b = b.replace(/\n/g, '<br>');
+    return `<p>${b}</p>`;
+  }).join('');
+  return html;
+}
+
+// ═══════════════════════════════════════════════
+// DRAFTS
+// ═══════════════════════════════════════════════
+function renderDrafts() {
+  const el = document.getElementById('drafts-list');
+  if (!S.drafts.length) {
+    el.innerHTML = `<div class="drafts-empty">Saved drafts will appear here.<br>Ask the assistant to write something, then hit "Save draft."</div>`;
+    return;
+  }
+  el.innerHTML = S.drafts.map(d => `
+    <div class="draft-item" id="di-${d.id}">
+      <div class="draft-title">${esc(d.title)}</div>
+      <div class="draft-preview">${esc(d.content.substring(0,180))}…</div>
+      <div class="draft-footer">
+        <span class="draft-time">${fmtTs(d.ts)}</span>
+        <div style="display:flex;gap:5px;">
+          <button class="draft-copy" onclick="copyDraft(${d.id},this)">Copy</button>
+          <button class="draft-del" onclick="deleteDraft(${d.id})">✕</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function copyDraft(id, btn) {
+  const d = S.drafts.find(x => x.id === id);
+  if (!d) return;
+  navigator.clipboard.writeText(d.content).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+function deleteDraft(id) {
+  S.drafts = S.drafts.filter(x => x.id !== id);
+  renderDrafts();
+}
+
+// ═══════════════════════════════════════════════
+// ACTIVITY LOG
+// ═══════════════════════════════════════════════
+function log(text) {
+  S.log.unshift({ ts: new Date().toISOString(), text });
+  const el = document.getElementById('log-list');
+  if (S.log.length === 1) el.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'log-item';
+  div.innerHTML = `<div class="log-time">${timeNow()}</div><div class="log-text">${esc(text)}</div>`;
+  el.prepend(div);
+}
+
+// ═══════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.r-tab').forEach((t,i) => {
+    const names = ['scratch','drafts','log'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.r-tab-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'tab-'+name);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════
+function openSettings() {
+  document.getElementById('set-name').value = S.name;
+  document.getElementById('set-role').value = S.role;
+  document.getElementById('set-co').value   = S.company;
+  document.getElementById('set-key').value  = S.apiKey;
+  document.getElementById('settings-modal').classList.add('open');
+}
+
+function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
+
+function saveSettings() {
+  const name = document.getElementById('set-name').value.trim();
+  const key  = document.getElementById('set-key').value.trim();
+  if (!name) { toast('Name required.'); return; }
+  if (!key || !key.startsWith('sk-ant')) { toast('Invalid API key.'); return; }
+  S.name    = name;
+  S.role    = document.getElementById('set-role').value.trim() || 'HR Professional';
+  S.company = document.getElementById('set-co').value.trim();
+  S.apiKey  = key;
+  document.getElementById('hdr-name').textContent = name;
+  closeSettings();
+  toast('Settings saved.');
+  log('Updated settings');
+}
+
+// ═══════════════════════════════════════════════
+// SCRATCH PAD
+// ═══════════════════════════════════════════════
+let scratchTimer;
+document.addEventListener('DOMContentLoaded', () => {
+  const ta = document.getElementById('scratch');
+  if (ta) ta.addEventListener('input', () => {
+    S.scratch = ta.value;
+    clearTimeout(scratchTimer);
+    document.getElementById('scratch-saved').textContent = '';
+    scratchTimer = setTimeout(() => {
+      document.getElementById('scratch-saved').textContent = 'Saved';
+    }, 800);
+  });
+});
+
+// ═══════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function timeNow() {
+  return new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+
+function fmtTs(ts) {
+  return new Date(ts).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Close modals on overlay click
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('overlay')) {
+    document.querySelectorAll('.overlay').forEach(o => o.classList.remove('open'));
+  }
+});
+
+// Enter on onboarding
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('onboarding').style.display !== 'none') {
+    const focused = document.activeElement?.tagName;
+    if (focused !== 'TEXTAREA') boot();
+  }
+});
+</script>
+</body>
+</html>
